@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 0613 12 03 – Szoftverfejlesztő és -tesztelő | Interaktív vizsgafeladatsor</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; color: #1a1a1a; }
+.top-bar { background: #0f1e3d; color: #fff; padding: 14px 24px; }
+.top-bar h1 { font-size: 18px; font-weight: 700; }
+.top-bar p { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+.quiz-wrap { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.score-bar { display: flex; gap: 10px; margin: 1.25rem 0; flex-wrap: wrap; align-items: center; }
+.progress-bar { flex: 1; min-width: 180px; height: 8px; background: #ddd; border-radius: 4px; }
+.progress-fill { height: 8px; background: #1e5fa8; border-radius: 4px; transition: width 0.4s; }
+.score-pill { font-size: 13px; padding: 4px 14px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+.sc-ok { background: #d4edda; color: #1a6b30; }
+.sc-no { background: #f8d7da; color: #8b1a1a; }
+.sc-rem { background: #e2e8f0; color: #3a4a5a; }
+.q-card { background: #fff; border: 1px solid #dce3ed; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.q-num { font-size: 12px; font-weight: 700; color: #1e5fa8; letter-spacing: .5px; margin-bottom: 8px; text-transform: uppercase; }
+.q-text { font-size: 16px; color: #1a1a1a; line-height: 1.6; margin-bottom: 0.5rem; }
+.q-sub { font-size: 14px; color: #555; margin-bottom: 1rem; font-style: italic; }
+.q-code { background: #1e2433; color: #e8eaf0; border-radius: 8px; padding: 14px 16px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.7; margin: 10px 0 16px; overflow-x: auto; white-space: pre; }
+.q-code .kw { color: #c792ea; font-weight: bold; }
+.q-code .fn { color: #82aaff; }
+.q-code .str { color: #c3e88d; }
+.q-code .cm { color: #546e7a; font-style: italic; }
+.q-code .nm { color: #f78c6c; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 13px; padding: 13px 16px; border: 1.5px solid #dce3ed; border-radius: 8px; cursor: pointer; font-size: 15px; color: #1a1a1a; user-select: none; transition: background 0.12s; }
+.opt:hover:not(.locked) { background: #f0f4fb; border-color: #b0c4e0; }
+.opt.correct { background: #d4edda; border-color: #3a9e5f; color: #1a5c2a; font-weight: 600; }
+.opt.wrong { background: #f8d7da; border-color: #d9534f; color: #7a1a1a; font-weight: 600; }
+.opt.reveal { background: #d4edda; border-color: #3a9e5f; color: #1a5c2a; opacity: 0.65; }
+.opt-icon { font-size: 15px; width: 20px; flex-shrink: 0; text-align: center; }
+.opt-code { font-family: 'Courier New', monospace; font-size: 14px; }
+.check-btn { margin-top: 12px; padding: 10px 24px; border: 1.5px solid #1e5fa8; border-radius: 8px; background: transparent; color: #1e5fa8; cursor: pointer; font-size: 14px; font-weight: 600; }
+.check-btn:hover { background: #e8f0fb; }
+.check-btn:disabled { opacity: 0.35; cursor: default; }
+.explanation { margin-top: 14px; border-radius: 8px; overflow: hidden; display: none; }
+.explanation.show { display: block; }
+.exp-header { padding: 10px 16px; font-size: 14px; font-weight: 700; }
+.exp-ok .exp-header { background: #d4edda; color: #1a5c2a; }
+.exp-no .exp-header { background: #f8d7da; color: #7a1a1a; }
+.exp-body { padding: 12px 16px; font-size: 14px; color: #333; line-height: 1.75; background: #f7f9fc; border-top: 1px solid #dce3ed; }
+.exp-body .hint { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; font-size: 13px; color: #555; }
+.match-wrap { margin-bottom: 8px; }
+.match-hint { font-size: 13px; color: #666; margin-bottom: 10px; font-style: italic; }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match-col { display: flex; flex-direction: column; gap: 6px; }
+.match-item { padding: 10px 12px; border: 1.5px solid #dce3ed; border-radius: 8px; font-size: 14px; line-height: 1.5; color: #1a1a1a; cursor: pointer; user-select: none; transition: background 0.12s; }
+.match-item:hover:not(.locked) { background: #f0f4fb; }
+.match-item.selected { border-color: #1e5fa8; background: #e8f0fb; color: #0f2e5a; }
+.match-item.matched { background: #d4edda; border-color: #3a9e5f; color: #1a5c2a; cursor: default; }
+.match-item.wrong-match { background: #f8d7da; border-color: #d9534f; color: #7a1a1a; cursor: default; }
+.match-label { font-size: 12px; font-weight: 700; color: #1e5fa8; margin-bottom: 4px; }
+.result-banner { text-align: center; padding: 2.5rem 1.5rem; background: #fff; border: 1px solid #dce3ed; border-radius: 10px; margin-top: 1.5rem; display: none; }
+.result-banner h2 { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+.result-banner p { color: #555; font-size: 16px; }
+.restart-btn { margin-top: 1.5rem; padding: 12px 32px; border: 1.5px solid #aaa; border-radius: 8px; background: transparent; color: #333; cursor: pointer; font-size: 15px; font-weight: 600; }
+.restart-btn:hover { background: #f0f0f0; }
+.box-diagram { margin: 14px 0 16px; font-family: Arial, sans-serif; font-size: 12px; }
+.box-diagram .bd-outer { background: #fde8c8; border: 2px dashed #c87800; padding: 10px; position: relative; display: inline-block; width: 100%; }
+.box-diagram .bd-margin-label { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); color: #8a5000; font-weight: 700; font-size: 11px; }
+.box-diagram .bd-border { background: #f4c97a; border: 2px solid #a06000; padding: 10px; position: relative; }
+.box-diagram .bd-border-label { position: absolute; top: 2px; left: 4px; color: #6b3f00; font-weight: 700; font-size: 11px; }
+.box-diagram .bd-padding { background: #c8dfc8; border: 2px dashed #3a7a3a; padding: 10px; position: relative; }
+.box-diagram .bd-padding-label { position: absolute; top: 2px; left: 4px; color: #1a5a1a; font-weight: 700; font-size: 11px; }
+.box-diagram .bd-content { background: #c8d8f0; border: 2px solid #1e5fa8; padding: 10px 16px; text-align: center; font-weight: 700; color: #0f2e5a; font-size: 13px; }
+.box-diagram .bd-arrow { display: flex; align-items: center; margin-top: 8px; gap: 4px; color: #333; font-size: 12px; }
+.box-diagram .bd-arrow-line { flex: 1; height: 2px; background: #555; position: relative; }
+.box-diagram .bd-arrow-line::before { content: '◄'; position: absolute; left: -8px; top: -8px; font-size: 12px; color: #555; }
+.box-diagram .bd-arrow-line::after { content: '►'; position: absolute; right: -8px; top: -8px; font-size: 12px; color: #555; }
+.box-diagram .bd-arrow-label { font-weight: 700; color: #c00; font-size: 13px; padding: 0 8px; white-space: nowrap; }
+.box-diagram .bd-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.box-diagram .bd-legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #333; }
+.box-diagram .bd-legend-color { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>5 0613 12 03 – Szoftverfejlesztő és -tesztelő</h1>
+  <p>Interaktív vizsgafeladatsor</p>
+</div>
+<div class="quiz-wrap">
+  <div class="score-bar">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <span class="score-pill sc-ok" id="sc-ok">0 helyes</span>
+    <span class="score-pill sc-no" id="sc-no">0 helytelen</span>
+    <span class="score-pill sc-rem" id="sc-rem">20 maradt</span>
+  </div>
+  <div id="qlist"></div>
+  <div class="result-banner" id="result-banner">
+    <h2 id="res-title"></h2>
+    <p id="res-sub"></p>
+    <button class="restart-btn" onclick="restart()">↺ Újrakezdés</button>
+  </div>
+</div>
+
+<script>
+const QS = [
+  {
+    type: 'single',
+    q: 'A <code>git</code> parancs melyik paramétere hiányzik a kérdőjelek (????) helyéről, ha a fejlesztés során szeretnénk <code>ujfunkciok</code> néven egy új ágat létrehozni?',
+    qsub: 'git ???? ujfunkciok',
+    opts: ['checkout','new','branch','commit'],
+    ans: 2,
+    exp: 'A <code>git branch ujfunkciok</code> parancs létrehoz egy "ujfunkciok" nevű új ágat az aktuális commitból. Ez a helyes parancs egy új branch létrehozásához.',
+    wrong_exp: '<code>checkout</code>: meglévő ágra vált át (vagy <code>-b</code> kapcsolóval együtt hoz létre és vált is). <code>new</code>: nem létező git parancs. <code>commit</code>: a változtatásokat rögzíti a repositoryban, nem ágat hoz létre. A helyes parancs: <code>git branch ujfunkciok</code>.'
+  },
+  {
+    type: 'single',
+    q: 'Ön azt a feladatot kapta, hogy keressen egy olyan szoftvert, melynek segítségével egy fejlesztői csapat tagjai, akik a világ távoli pontjain élnek, képesek legyenek projektek folyamatát, feladatait követni, azokból jelentéseket, elemzéseket generálni. Melyik szoftvert tartja a legmegfelelőbb választásnak erre a feladatra a felsoroltak közül?',
+    opts: ['Slack','Jira','Google Drive','Facebook Messenger'],
+    ans: 1,
+    exp: 'A <strong>Jira</strong> egy projektmenedzsment eszköz, amelyet kifejezetten szoftverfejlesztő csapatok számára terveztek: feladatkövetés (issue tracking), sprint tervezés, részletes riportok és elemzések készíthetők benne.',
+    wrong_exp: '<strong>Slack</strong>: csevegő és kommunikációs platform, nem projektmenedzsment. <strong>Google Drive</strong>: fájltárolás és megosztás, nincs fejlett feladatkövetés. <strong>Facebook Messenger</strong>: személyes üzenetküldő, nem fejlesztési célokra való.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik HTML tulajdonság (attribute) NEM tartozik a globális tulajdonságok (global attributes) közé?',
+    opts: ['lang','title','class','name'],
+    ans: 3,
+    exp: 'A <code>name</code> attribútum nem globális HTML attribútum — csak bizonyos elemeken érvényes (pl. <code>&lt;input&gt;</code>, <code>&lt;form&gt;</code>, <code>&lt;meta&gt;</code>). A globális attribútumok minden HTML elemen alkalmazhatók.',
+    wrong_exp: '<code>lang</code>: globális — meghatározza az elem nyelvét. <code>title</code>: globális — tooltip szöveget ad. <code>class</code>: globális — CSS stílusozáshoz és JS-hez. Mindhárom bármely HTML elemen használható, ezért globális attribútumok.'
+  },
+  {
+    type: 'single',
+    q: 'A CSS kódrészlet alapján hány képpont lesz a dobozmodellben a kérdőjellel (?) jelölt méret? Feltételezheti, hogy egy inline elem méreteit határozzák meg az ábrán látható jellemzők. Az ábra nem méretarányos.',
+    diagram: `<div class="box-diagram">
+  <div class="bd-outer">
+    <span class="bd-margin-label">margin</span>
+    <div style="height:10px"></div>
+    <div class="bd-border">
+      <span class="bd-border-label">border</span>
+      <div style="height:16px"></div>
+      <div class="bd-padding">
+        <span class="bd-padding-label">padding</span>
+        <div style="height:16px"></div>
+        <div class="bd-content">width</div>
+        <div style="height:10px"></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+  <div class="bd-arrow">
+    <div class="bd-arrow-line"></div>
+    <span class="bd-arrow-label">? px</span>
+    <div class="bd-arrow-line"></div>
+  </div>
+  <div class="bd-legend">
+   
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:#555;font-style:italic">Számítás: <strong style="color:#c00">?</strong></div>
+</div>`,
+    qsub: '* { border-color: black; border-style: solid; padding: 20px 6px 20px 20px; width: 150px; margin: 10px; border-width: 2px 15px; }',
+    opts: ['240','206','226','184'],
+    ans: 2,
+    exp: 'A teljes szélesség (?) = bal margin + bal border + bal padding + width + jobb padding + jobb border + jobb margin = 10 + 15 + 20 + 150 + 6 + 15 + 10 = <strong>226 px</strong>. A <code>border-width: 2px 15px</code> rövidített: 2px felül/alul, 15px jobbra/balra. A padding: 20px felül, 6px jobbra, 20px alul, 20px balra.',
+    opt_exp: [
+      '<strong>240 px</strong> – Hibás. Tipikus hiba: ha a padding mindkét oldalát 20px-nek vesszük (20+20 helyett 20+6), akkor 10+15+20+150+20+15+10 = 240 lenne. De a padding jobb oldala csak 6px!',
+      '<strong>206 px</strong> – Hibás. Ha csak az egyik oldal marginjét (10px) vesszük figyelembe margin nélkül a másik oldalon: 0+15+20+150+6+15+0 = 206. De a margin mindkét oldalon 10px.',
+      '<strong>226 px ✓</strong> – Helyes! margin(10) + border(15) + padding(20) + width(150) + padding(6) + border(15) + margin(10) = 226 px.',
+      '<strong>184 px</strong> – Hibás. Ha a margint teljes egészében kihagyjuk: 0+15+20+150+6+15+0 = 206, vagy ha a border-t is kihagyjuk: 20+150+6 = 176. A 184 egyetlen tipikus számolási hibával sem jön ki pontosan — a margin elhagyása a legvalószínűbb tévesztés.'
+    ],
+    wrong_exp: '240: ha a padding mindkét oldalát 20px-nek veszik. 206: ha csak az egyik margint számolják. 184: ha a margint kihagyják. Helyes számítás: margin(10) + border(15) + padding(20) + width(150) + padding(6) + border(15) + margin(10) = 226.'
+  },
+  {
+    type: 'single',
+    q: 'Mit ír ki a böngészőablakba a mellékelt JavaScript kódrészlet?',
+    code: `function Cut(str) {
+    return str.substring(str.indexOf(',')+1, str.lastIndexOf(','));
+}
+document.getElementsByTagName("body")[0].innerHTML =
+                Cut("alma,banán,citrom");`,
+    opts: ['banán','citrom','banán,','alma'],
+    ans: 0,
+    exp: '<code>indexOf(\',\')</code> az első vesszőt adja vissza (index 4). <code>lastIndexOf(\',\')</code> az utolsó vesszőt (index 10). A <code>substring(5, 10)</code> az "alma,banán,citrom" stringből az 5–9. karaktereket adja: <strong>"banán"</strong>.',
+    wrong_exp: '"citrom": az utolsó vesszőtől a végéig lenne, ami nem ez a slice. "banán,": ha a lastIndexOf helyett length-et használnák. "alma": az első szakasz lenne (0-tól az első vesszőig). A substring végindexe nem inclusive, így a lastIndexOf pozíciója (a vessző) nem kerül bele.'
+  },
+  {
+    type: 'single',
+    q: 'Milyen érték kerül a <code>demo</code> azonosítójú keretbe a mellékelt JavaScript nyelven írt forráskódrészlet lefutását követően? Feltételezheti, hogy a <code>demo</code> azonosítójú keret létezik.',
+    code: `var x = 10;
+{
+    var x = 2;
+}
+document.getElementById("demo").innerHTML = x;`,
+    opts: ['NaN','2','10','Semmit, mert a kód hiba miatt nem fut le.'],
+    ans: 1,
+    exp: 'A <code>var</code> kulcsszóval deklarált változó <strong>nem blokk-szintű</strong>, hanem függvény- (vagy globális) szintű. A kapcsos zárójelek nem hoznak létre új hatókört <code>var</code> esetén, ezért a belső <code>var x = 2</code> felülírja a külső <code>x</code>-et. Az eredmény: <strong>2</strong>.',
+    wrong_exp: '"10": akkor lenne helyes, ha <code>let</code>-tel lett volna deklarálva (blokk-szintű hatókör). "NaN": ha matematikai hiba lenne, de nincs. A kód tökéletesen fut le — a <code>var</code> hoisting és a nem blokk-szintű hatókör a csapda.'
+  },
+  {
+    type: 'single',
+    q: 'A S.O.L.I.D. elvek első eleme az egy felelősség elve (Single-responsibility principle). Az angol nyelvű definíciókból melyiknek felel meg?',
+    opts: [
+      '"Software entities ... should be open for extension, but closed for modification."',
+      '"There should never be more than one reason for a class to change."',
+      '"Depend upon abstractions, [not] concretions."',
+      '"Clients should not be forced to depend upon interfaces that they do not use."'
+    ],
+    ans: 1,
+    exp: 'Az SRP (Single Responsibility Principle) definíciója: <em>"There should never be more than one reason for a class to change"</em> — egy osztálynak csak egyetlen oka legyen a változásra, vagyis egyetlen felelőssége legyen.',
+    wrong_exp: '1. opció: Open/Closed Principle (OCP) — nyílt a bővítésre, zárt a módosításra. 3. opció: Dependency Inversion Principle (DIP) — absztrakciótól függj, ne implementációtól. 4. opció: Interface Segregation Principle (ISP) — ne kényszeríts ki nem használt interfész-függést.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik állítás HAMIS a tisztakóddal kapcsolatban?',
+    opts: [
+      'A tagfüggvények (metódusok) nevei mindig igék, vagy igei kifejezések.',
+      'Kerüljük a jogi megjegyzéseket.',
+      'Az osztálynevek legyenek mindig főnevek vagy főnévi kifejezések.',
+      'Használjunk hibakódok helyett kivételeket.'
+    ],
+    ans: 1,
+    exp: 'A jogi megjegyzések (pl. szerzői jogi nyilatkozatok) <strong>elfogadhatók</strong> a tiszta kód elvei szerint, ha szükségesek — például open source licencek esetén. Ezeket nem kell feltétlenül kerülni.',
+    wrong_exp: 'Metódusnevek igék: IGAZ (pl. <code>getName()</code>, <code>setUser()</code>). Osztálynevek főnevek: IGAZ (pl. <code>Customer</code>, <code>OrderProcessor</code>). Kivételek hibakódok helyett: IGAZ — a kivételkezelés olvashatóbb és biztonságosabb, mint a visszatérési hibakódok.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik NEM SQL aggregát függvény a felsoroltak közül?',
+    opts: ['SUM','MINIMUM','AVG','COUNT'],
+    ans: 1,
+    exp: 'A <code>MINIMUM</code> nem létező SQL aggregát függvény. A helyes neve <code>MIN()</code>. Az SQL szabványos aggregát függvények: <code>SUM()</code>, <code>MIN()</code>, <code>MAX()</code>, <code>AVG()</code>, <code>COUNT()</code>.',
+    wrong_exp: '<code>SUM()</code>: összeg. <code>AVG()</code>: átlag. <code>COUNT()</code>: darabszám. Mind érvényes SQL aggregát függvény. A <code>MINIMUM</code> elnevezés nem létezik SQL-ben — csak <code>MIN()</code> a helyes alak.'
+  },
+  {
+    type: 'single',
+    q: 'Mi történik a képen látható SQL utasítás futtatása után? Feltételezheti, hogy a tábla létezik és nem áll kapcsolatban másik táblákkal, valamint legalább két rekordot tartalmaz!',
+    qsub: 'TRUNCATE TABLE `vásárlók`',
+    opts: [
+      'A tábla összes rekordja törlődni fog.',
+      'A tábla összes mezője törlődni fog.',
+      'Semmi nem történik, mert hibás az utasítás.',
+      'A vásárlók tábla törlődni fog.'
+    ],
+    ans: 0,
+    exp: 'A <code>TRUNCATE TABLE</code> törli a tábla <strong>összes sorát (rekordját)</strong>, de maga a táblaszerkezet (mezők, indexek) megmarad. Gyorsabb a <code>DELETE FROM</code>-nál, mert nem logol minden sort egyenként.',
+    wrong_exp: 'A mezők törlése (DROP COLUMN) más parancs. A tábla törlése a <code>DROP TABLE</code> parancs. Az utasítás szintaktikailag helyes, nem hibás. A TRUNCATE csak az adatokat törli, a sémát (szerkezetet) nem.'
+  },
+  {
+    type: 'single',
+    q: 'Döntse el, hogy az alábbi mondat igaz vagy hamis állítást tartalmaz! „A cross-platformos fejlesztés UI/UX szempontból jellemzően gyengébb minőséget jelent."',
+    opts: ['Hamis','Igaz'],
+    ans: 0,
+    exp: 'Az állítás <strong>hamis</strong>. A modern cross-platform keretrendszerek (pl. Flutter, React Native) képesek natív minőségű UI/UX élményt nyújtani. A cross-platform fejlesztés hátránya inkább a teljesítmény és a platform-specifikus funkciókhoz való hozzáférés lehet, de az UI/UX minősége nem szükségszerűen gyengébb.',
+    wrong_exp: 'Ha "Igaz"-at választ: ez csak a régebbi, hybrid webview-alapú megközelítésre (pl. Cordova) volt jellemző. A mai natív cross-platform megoldások (Flutter widget engine, React Native native components) kiváló UI/UX minőséget nyújtanak.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik JavaScriptes keretrendszer támogatja a TypeScript 5.0 dekorátor (decorator) technológiáját?',
+    opts: [
+      'Mindhárom keretrendszer segítségével megvalósítható.',
+      'Vue.js',
+      'React',
+      'Angular'
+    ],
+    ans: 3,
+    exp: 'Az <strong>Angular</strong> beépítetten és natívan támogatja a TypeScript dekorátorokat (pl. <code>@Component</code>, <code>@Injectable</code>, <code>@NgModule</code>). Az Angular architekturálisan épít rájuk — ezek a keretrendszer alapvető részei.',
+    wrong_exp: 'React: nem használ dekorátorokat alapból — funkcionális komponensek és hookek az iránya. Vue.js: az Options API nem épít dekorátorra; a Composition API sem. Mindhárom egyszerre NEM igaz, mert React és Vue nem natívan dekorátor-alapú.'
+  },
+  {
+    type: 'single',
+    q: 'Milyen kulcsszó hiányzik a mellékletben a kérdőjelek (????) helyéről?',
+    code: `???? function logJSONData() {
+    const response = await
+            fetch("http://example.com/movies.json");
+    const jsonData = await response.json();
+    console.log(jsonData);
+}`,
+    opts: ['await','avoid','promise','async'],
+    ans: 3,
+    exp: 'Az <code>await</code> kulcsszó csak <code>async</code> függvényen belül használható. Ha a függvényen belül <code>await</code>-et hívunk, a függvényt <code>async</code>-nak kell deklarálni: <code>async function logJSONData()</code>.',
+    wrong_exp: '<code>await</code>: a függvényen belül szerepel már — kívülre nem kerülhet a function előtt. <code>avoid</code>: nem létező JavaScript kulcsszó. <code>promise</code>: nem kulcsszó, hanem objektumtípus (<code>Promise</code>). Csak az <code>async</code> a függvénydeklarátor.'
+  },
+  {
+    type: 'match',
+    q: 'Rendelje hozzá az egyes SQL műveletekhez a logikailag hozzájuk tartozó HTTP metódust!',
+    pairs: [
+      ['INSERT', 'POST'],
+      ['SELECT', 'GET'],
+      ['UPDATE', 'PATCH'],
+      ['DELETE', 'DELETE']
+    ],
+    exp: 'A REST API és SQL megfeleltetés: INSERT → POST (új erőforrás létrehozása), SELECT → GET (lekérdezés), UPDATE → PATCH (részleges módosítás; PUT is elfogadott teljes csere esetén), DELETE → DELETE (törlés). Ez a CRUD–HTTP megfeleltetés alapja.',
+    wrong_exp: 'Tipikus tévesztés: POST vs PUT — a POST új elemet hoz létre, a PUT/PATCH meglévőt módosít. A GET sosem módosít adatot (idempotens, biztonságos). A DELETE egyértelműen törlésre való.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik technológia segítségével valósítható meg átirányítás?',
+    opts: [
+      'A HTTP protokoll 250 státuszkódú válaszával.',
+      'A JavaScript nyelv window.location tulajdonságának beállításával.',
+      'A HTML nyelv meta szemantikus elem href tulajdonsága segítségével.',
+      'Mindhárom megoldás segítségével megoldható.'
+    ],
+    ans: 1,
+    exp: 'A <code>window.location</code> (pl. <code>window.location.href = "https://..."</code>) JavaScript segítségével valóban megvalósít átirányítást. Ez egy érvényes és széles körben használt módszer.',
+    wrong_exp: 'HTTP 250: NEM létezik ilyen átirányítási státuszkód. Az átirányítás 301, 302, 303, 307, 308 kódokkal történik. <code>&lt;meta&gt;</code> href: a meta elemnek nincs <code>href</code> attribútuma — <code>&lt;meta http-equiv="refresh"&gt;</code> létezik, de nem href-fel. Ezért a "mindhárom" sem helyes.'
+  },
+  {
+    type: 'single',
+    q: 'Melyik objektumorientált alapelvet mutat példát a mellékelt kódrészlet?',
+    code: `class MyClass {
+  double myVariable;
+
+  MyClass(){
+    this.myVariable = -1;
+  }
+  MyClass(double myVariable){
+    this.myVariable = myVariable;
+  }
+  MyClass(MyClass temp){
+    this.myVariable = temp.myVariable;
+  }
+}
+
+class Program {
+  public static void main(){
+    MyClass A = new MyClass();
+    MyClass B = new MyClass(3.14);
+    MyClass C = new MyClass(B);
+  }
+}`,
+    opts: [
+      'Egységbezárás (Encapsulation).',
+      'Öröklődés (Inheritance).',
+      'Operátor túlterhelés (Operator Overloading).',
+      'Többke (Multiton).'
+    ],
+    ans: 2,
+    exp: 'A kódrészlet <strong>konstruktor túlterhelést (Constructor Overloading)</strong> mutat be, ami az <strong>Operátor/Metódus túlterhelés</strong> egyik formája. Ugyanaz az osztály három különböző konstruktorral rendelkezik: paraméter nélküli, double paraméteres, és MyClass paraméteres.',
+    wrong_exp: 'Egységbezárás: az adatok és metódusok osztályba zárása — itt nincs private mező vagy getter/setter. Öröklődés: nincs <code>extends</code> kulcsszó. Multiton: egy osztályból korlátozott számú példány — nem erről szól a kód. A lényeg: több azonos nevű konstruktor = túlterhelés.'
+  },
+  {
+    type: 'single',
+    q: 'TypeScript programozási nyelven milyen szó illik a kérdőjelek (????) helyére, hogy a kódrészlet szabályosan lefusson?',
+    code: `class Greeter {
+  greeting: string;
+
+  ????(message: string) {
+    this.greeting = message;
+  }
+  greet() {
+    return "Hello, " + this.greeting;
+  }
+}
+
+let greeter = new Greeter("world");`,
+    opts: ['function','destructor','Greeter','constructor'],
+    ans: 3,
+    exp: 'TypeScript-ben (és JavaScript-ben) az osztály inicializáló metódusát <code>constructor</code>-nak kell nevezni. Ez hívódik meg, amikor <code>new Greeter("world")</code>-del példányosítjuk az osztályt, és beállítja a <code>greeting</code> tulajdonságot.',
+    wrong_exp: '<code>function</code>: osztályon belüli metódust nem kell <code>function</code> kulcsszóval deklarálni TypeScript/JS-ben. <code>destructor</code>: TypeScript-ben nincs destructor (a GC kezeli a memóriát). <code>Greeter</code>: az osztály nevével egyező metódus Java-ban volt szokás, de TypeScript-ben a <code>constructor</code> kulcsszó kell.'
+  },
+  {
+    type: 'single',
+    q: 'Milyen technológia áll a WordPress motorja mögött?',
+    opts: ['MySql, PHP','Ruby on Rails, SQLite','Java Spring Framework, MongoDB via JDBC','PostgreSQL, Django'],
+    ans: 0,
+    exp: 'A WordPress <strong>PHP</strong> programozási nyelven íródott, és adatbázisként <strong>MySQL</strong> (vagy MariaDB) adatbázist használ. Ez a kombináció az egyik legelterjedtebb webes technológiai stack.',
+    wrong_exp: 'Ruby on Rails + SQLite: a Rails keretrendszer valóban webre való, de a WordPress nem ezen alapul. Java Spring + MongoDB: vállalati Java stack, a WordPress-szel semmi kapcsolat. PostgreSQL + Django: Python/Django stack, szintén nem a WordPress alapja.'
+  },
+  {
+    type: 'single',
+    q: 'Az egységtesztek (unit test) esetében mit jelent az AAA minta?',
+    opts: [
+      'Arrange, Act, Assert',
+      'Assemble, Act, Affirm',
+      'Arrange, Achievement, Affirm',
+      'Assemble, Achievement, Assert'
+    ],
+    ans: 0,
+    exp: 'Az AAA minta az egységtesztek írásának bevett strukturálási módja: <strong>Arrange</strong> (előkészítés — tesztkörnyezet, adatok), <strong>Act</strong> (végrehajtás — a tesztelt kód hívása), <strong>Assert</strong> (ellenőrzés — az eredmény igazolása).',
+    wrong_exp: 'A többi opció nem létező tesztelési terminológia. "Assemble" és "Affirm" nem részei az AAA mintának. "Achievement" szintén nem tesztelési fogalom. Az egyetlen helyes bontás: Arrange–Act–Assert.'
+  },
+  {
+    type: 'single',
+    q: 'Milyen tesztelést határoznak meg az alábbi állítások? „A rendszer éles üzembe állítható. A felhasználók elégedettségének vizsgálatát végzik. Végleges üzemeltetési körülményeket kell biztosítani."',
+    opts: [
+      'keretrendszer teszt (Framework Testing, FT)',
+      'elfogadtatási teszt (User Acceptance Testing, UAT)',
+      'felhasználói felület/élmény teszt (UX/UI Design Testing)',
+      'rendszerteszt (System Level Testing, SLT)'
+    ],
+    ans: 1,
+    exp: 'A leírás az <strong>elfogadtatási tesztet (UAT)</strong> jellemzi: a végfelhasználók a valós üzleti körülmények között ellenőrzik, hogy a rendszer megfelel-e az elvárásaiknak, mielőtt éles üzembe kerül.',
+    wrong_exp: 'Framework Testing: a keretrendszer saját komponenseinek tesztelése — nem erről szól. UI/UX Testing: a felhasználói felület vizuális és használhatósági vizsgálata — nem az éles átadásra fókuszál. System Testing: a teljes rendszer funkcionális tesztelése, de még nem a felhasználói elfogadtatás szintjén.'
+  }
+];
+
+let answered = new Array(QS.length).fill(false);
+let scores = new Array(QS.length).fill(null);
+let matchState = {};
+
+function updateScore() {
+  const ok = scores.filter(s => s === true).length;
+  const no = scores.filter(s => s === false).length;
+  const rem = QS.length - ok - no;
+  document.getElementById('sc-ok').textContent = ok + ' helyes';
+  document.getElementById('sc-no').textContent = no + ' helytelen';
+  document.getElementById('sc-rem').textContent = rem + ' maradt';
+  document.getElementById('prog').style.width = ((ok+no)/QS.length*100) + '%';
+  if (ok + no === QS.length) {
+    const banner = document.getElementById('result-banner');
+    banner.style.display = 'block';
+    const pct = Math.round(ok/QS.length*100);
+    let title, sub;
+    if (pct >= 90) { title = '🎉 Kiváló! ' + ok + '/20'; sub = 'Szinte hibátlan eredmény — gratulálunk!'; }
+    else if (pct >= 70) { title = '👍 Jó munka! ' + ok + '/20'; sub = 'Szilárd tudás, érdemes átismételni a hibás kérdéseket.'; }
+    else if (pct >= 50) { title = '😊 Megfelelt: ' + ok + '/20'; sub = 'Az alapok megvannak, de van fejlődési lehetőség.'; }
+    else { title = '📚 ' + ok + '/20 — Még tanulni kell!'; sub = 'Olvasd át a magyarázatokat és próbáld újra.'; }
+    document.getElementById('res-title').textContent = title;
+    document.getElementById('res-sub').textContent = sub;
+    banner.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+function showExp(qi, isOk) {
+  const q = QS[qi];
+  const expDiv = document.getElementById('exp-'+qi);
+  expDiv.className = 'explanation show ' + (isOk ? 'exp-ok' : 'exp-no');
+  let body = '';
+
+  // Main explanation
+  if (isOk) {
+    body = q.exp;
+  } else {
+    body = q.wrong_exp + '<div class="hint">💡 <strong>Helyes válasz magyarázata:</strong> ' + q.exp + '</div>';
+  }
+
+  // Per-option breakdown (always shown for learning)
+  if (q.opt_exp) {
+    body += '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed #ccc;">';
+    body += '<strong style="font-size:13px;color:#333;">Minden válaszlehetőség magyarázata:</strong>';
+    body += '<ul style="margin-top:8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px;">';
+    q.opt_exp.forEach((e, i) => {
+      const isCor = i === q.ans;
+      body += '<li style="font-size:13px;padding:7px 10px;border-radius:6px;background:' + (isCor ? '#d4edda' : '#fff3f3') + ';border:1px solid ' + (isCor ? '#3a9e5f' : '#f5c6cb') + ';color:#222;">' + e + '</li>';
+    });
+    body += '</ul></div>';
+  } else if (isOk && q.wrong_exp) {
+    // If answered correctly, still show the wrong options' summary
+    body += '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed #ccc;font-size:13px;color:#444;">';
+    body += '<strong>Miért tévesek a többi válaszok?</strong><br><br>' + q.wrong_exp;
+    body += '</div>';
+  }
+
+  expDiv.innerHTML = '<div class="exp-header">' + (isOk ? '✓ Helyes!' : '✗ Helytelen') + '</div><div class="exp-body">' + body + '</div>';
+}
+
+function checkSingle(qi, oi) {
+  if (answered[qi]) return;
+  answered[qi] = true;
+  const q = QS[qi];
+  const optsDiv = document.getElementById('opts-'+qi);
+  const opts = optsDiv.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('locked'));
+  const isOk = oi === q.ans;
+  opts[oi].classList.add(isOk ? 'correct' : 'wrong');
+  opts[oi].querySelector('.opt-icon').textContent = isOk ? '✓' : '✗';
+  if (!isOk) {
+    opts[q.ans].classList.add('reveal');
+    opts[q.ans].querySelector('.opt-icon').textContent = '✓';
+  }
+  scores[qi] = isOk;
+  showExp(qi, isOk);
+  updateScore();
+}
+
+function initMatch(qi) {
+  matchState[qi] = { selLeft: null, selRight: null, pairs: {}, done: [] };
+}
+
+function clickMatchLeft(qi, li) {
+  if (answered[qi]) return;
+  const st = matchState[qi];
+  if (st.done.includes(li)) return;
+  document.querySelectorAll('.ml-'+qi).forEach(e => e.classList.remove('selected'));
+  st.selLeft = li;
+  document.getElementById('ml-'+qi+'-'+li).classList.add('selected');
+  if (st.selRight !== null) tryMatch(qi);
+}
+
+function clickMatchRight(qi, ri) {
+  if (answered[qi]) return;
+  const st = matchState[qi];
+  if (Object.values(st.pairs).includes(ri)) return;
+  document.querySelectorAll('.mr-'+qi).forEach(e => e.classList.remove('selected'));
+  st.selRight = ri;
+  document.getElementById('mr-'+qi+'-'+ri).classList.add('selected');
+  if (st.selLeft !== null) tryMatch(qi);
+}
+
+function tryMatch(qi) {
+  const st = matchState[qi];
+  const li = st.selLeft, ri = st.selRight;
+  if (li === null || ri === null) return;
+  st.pairs[li] = ri;
+  st.done.push(li);
+  const isOk = li === ri;
+  const le = document.getElementById('ml-'+qi+'-'+li);
+  const re = document.getElementById('mr-'+qi+'-'+ri);
+  le.classList.remove('selected'); re.classList.remove('selected');
+  le.classList.add(isOk ? 'matched' : 'wrong-match');
+  re.classList.add(isOk ? 'matched' : 'wrong-match');
+  st.selLeft = null; st.selRight = null;
+  const q = QS[qi];
+  if (st.done.length === q.pairs.length) {
+    answered[qi] = true;
+    const allOk = Object.entries(st.pairs).every(([l,r]) => parseInt(l) === r);
+    scores[qi] = allOk;
+    showExp(qi, allOk);
+    document.querySelectorAll('.ml-'+qi+',.mr-'+qi).forEach(e => e.classList.add('locked'));
+    updateScore();
+  }
+}
+
+function render() {
+  const list = document.getElementById('qlist');
+  list.innerHTML = '';
+  QS.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+
+    let inner = '<div class="q-num">' + (qi+1) + '. kérdés</div>';
+    inner += '<div class="q-text">' + q.q + '</div>';
+    if (q.diagram) inner += q.diagram;
+    if (q.qsub) inner += '<div class="q-code">' + q.qsub + '</div>';
+    if (q.code) inner += '<div class="q-code">' + q.code.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>';
+
+    if (q.type === 'single') {
+      inner += '<div class="options" id="opts-'+qi+'">';
+      q.opts.forEach((o, oi) => {
+        inner += '<div class="opt" onclick="checkSingle('+qi+','+oi+')" id="opt-'+qi+'-'+oi+'"><span class="opt-icon">○</span><span>' + o + '</span></div>';
+      });
+      inner += '</div>';
+    } else if (q.type === 'match') {
+      initMatch(qi);
+      inner += '<div class="match-hint">Kattintson először a bal oldali (SQL), majd a jobb oldali (HTTP) elemre a párosításhoz.</div>';
+      inner += '<div class="match-grid"><div class="match-col"><div class="match-label">SQL művelet</div>';
+      q.pairs.forEach((p, pi) => {
+        inner += '<div class="match-item ml-'+qi+'" id="ml-'+qi+'-'+pi+'" onclick="clickMatchLeft('+qi+','+pi+')">' + p[0] + '</div>';
+      });
+      inner += '</div><div class="match-col"><div class="match-label">HTTP metódus</div><div id="mrcol-'+qi+'"></div></div></div>';
+    }
+
+    inner += '<div class="explanation" id="exp-'+qi+'"></div>';
+    card.innerHTML = inner;
+    list.appendChild(card);
+
+    if (q.type === 'match') {
+      const rightCol = document.getElementById('mrcol-'+qi);
+      const shuffled = q.pairs.map((p,i) => [p[1],i]).sort(() => Math.random()-0.5);
+      shuffled.forEach(([text, origIdx]) => {
+        const d = document.createElement('div');
+        d.className = 'match-item mr-'+qi;
+        d.id = 'mr-'+qi+'-'+origIdx;
+        d.textContent = text;
+        d.onclick = () => clickMatchRight(qi, origIdx);
+        rightCol.appendChild(d);
+      });
+    }
+  });
+}
+
+function restart() {
+  answered = new Array(QS.length).fill(false);
+  scores = new Array(QS.length).fill(null);
+  matchState = {};
+  document.getElementById('result-banner').style.display = 'none';
+  updateScore();
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+render();
+updateScore();
+</script>
+</body>
+</html>
